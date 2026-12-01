@@ -11,6 +11,7 @@
  *  - MAN:  Überweisungsblock mit Vereins-IBAN, Zahlungsfrist, Verwendungszweck und EPC-QR-Code.
  * Storniert: eigene Datei rechnung_<nr>_storniert.pdf mit Vermerk; die ausgestellte Datei bleibt.
  * Stornorechnung: eigener Beleg storno_<stornonummer>.pdf (adm_storno_beitrag, adm_storno_arbeitsdienst).
+ * Mahnung (nach Rücklastschrift): mahnung_<nr>.pdf (adm_mahnung_beitrag, adm_mahnung_arbeitsdienst), Überweisung mit Frist.
  *
  * Siehe KONZEPT-ADMIDIO-RECHNUNGEN.md, Abschnitt 7, und docs/konzept-rechnungen-pdf.md des Plugins.
  *
@@ -83,7 +84,8 @@ class PdfAdmRechnungBeitrag extends PdfRechnungBase {
 		$posten = [];
 		$sum    = 0.0;
 		foreach ((array) ($data['positions'] ?? []) as $position) {
-			$label = (string) $position['label'];
+			// eine Zeile je Posten: die Spalte Bezeichnung bricht nicht sauber um
+			$label = mb_strimwidth((string) $position['label'], 0, 40, '…');
 			if (!empty($position['cancelled'])) {
 				$posten[] = $this->posten($label . ' (storniert am ' . $this->dmy((string) $position['cancel_date']) . ')', '', '', 0.0);
 				continue;
@@ -292,7 +294,8 @@ trait PdfAdmStornoTrait {
 		foreach ($source as $position) {
 			$amount   = round((float) ($position['amount'] ?? 0), 2);
 			$sum     += $amount;
-			$posten[] = $this->posten((string) ($position['label'] ?? ''), '', '', $amount);
+			// eine Zeile je Posten: die Spalte Bezeichnung bricht nicht sauber um
+			$posten[] = $this->posten(mb_strimwidth((string) ($position['label'] ?? ''), 0, 40, '…'), '', '', $amount);
 		}
 		if ($posten === []) {
 			PdfRuntime::platform()->fail('Die Rechnung hat keine stornierten Positionen', 404);
@@ -351,4 +354,92 @@ class PdfAdmStornoBeitrag extends PdfAdmRechnungBeitrag {
  */
 class PdfAdmStornoArbeitsdienst extends PdfAdmRechnungArbeitsdienst {
 	use PdfAdmStornoTrait;
+}
+
+/**
+ * Mahnung zu einer Rechnung des Plugins Mitgliedsbeitrag, z. B. nach einer Rücklastschrift: offener Betrag der
+ * Rechnung (wieder offene Positionen und Rücklastschriftgebühr) zur Überweisung mit Frist, Überweisungsblock und
+ * QR-Code. Die Rechnung selbst bleibt unverändert.
+ *
+ * Daten aus InvoicePdfData::load(): dunning_date, dunning_due (Y-m-d, vom Plugin beim Anlegen gesetzt, damit ein
+ * erneutes Erzeugen dasselbe Schreiben ergibt), return_debit (Text „Lastschrift zurückgegeben“). Ohne
+ * Mahnungsdatum gibt es keine Mahnung (404). Keine Mahngebühr aus den Optionen: Gebühren stehen als Posten in den
+ * Daten.
+ */
+trait PdfAdmMahnungTrait {
+
+	protected function loadData(): void {
+		parent::loadData();
+
+		$data = $this->invoice;
+		if ((string) ($data['dunning_date'] ?? '') === '') {
+			PdfRuntime::platform()->fail('Zu dieser Rechnung gibt es keine Mahnung', 404);
+		}
+		$nr = (string) ($data['invoice_no'] ?? '');
+
+		$formdata = $this->prepareMahnung($this->getAllFormdata(), 'Mahnung ' . substr($this->documentType(), strlen('Rechnung ')), false, true);
+		$formdata['date'] = $this->dmy((string) $data['dunning_date']);
+		if ((string) ($data['dunning_due'] ?? '') !== '') {
+			$formdata['zahlungsfrist'] = $this->dmy((string) $data['dunning_due']);
+		}
+		$formdata['label_betrag'] = 'Offener Betrag';
+		$formdata['texts_before'] = $this->mahnungTextsBefore($formdata);
+		$formdata['text_below']   = $this->mahnungTextBelow($formdata);
+
+		$this->setFormdata($formdata);
+		$this->setFileName('mahnung_' . $nr . '.pdf');
+	}
+
+	/**
+	 * Mahnung immer zur Überweisung (auch zu einer Lastschrift-Rechnung nach Rücklastschrift).
+	 */
+	protected function isSepa(): bool {
+		return false;
+	}
+
+	/**
+	 * Nach Rücklastschrift: Hinweis auf die zurückgegebene Lastschrift statt „war am … fällig“.
+	 *
+	 * @param array<string, mixed> $formdata
+	 *
+	 * @return array<int, string>
+	 */
+	protected function mahnungTextsBefore(array $formdata): array {
+		$nr    = (string) ($formdata['rechnungsnummer'] ?? '');
+		$texts = [];
+		$memberNumber = trim((string) ($this->invoice['recipient']['member_number'] ?? ''));
+		if ($memberNumber !== '') {
+			$texts[] = 'Mitgliedsnummer: ' . $memberNumber;
+		}
+		if (empty($this->invoice['return_debit'])) {
+			return array_merge($texts, parent::mahnungTextsBefore($formdata));
+		}
+		$vom = (string) ($this->invoice['invoice_date'] ?? '') !== '' ? ' vom ' . $this->dmy((string) $this->invoice['invoice_date']) : '';
+		// je Zeile ein kurzer Satz: das Anschreiben bricht Zeilen nicht um
+		$texts[] = "die Lastschrift zu unserer Rechnung Nr. {$nr}{$vom}";
+		$texts[] = 'wurde von Ihrer Bank zurückgegeben.';
+		$texts[] = 'Bitte überweisen Sie den offenen Betrag einschließlich der uns entstandenen Gebühren:';
+		return $texts;
+	}
+
+	/**
+	 * Nur die Briefseite (beim Arbeitsdienst ohne Soll/Ist und Einsätze).
+	 */
+	protected function render(): void {
+		$this->renderRechnungSeite();
+	}
+}
+
+/**
+ * Mahnung Mitgliedsbeitrag.
+ */
+class PdfAdmMahnungBeitrag extends PdfAdmRechnungBeitrag {
+	use PdfAdmMahnungTrait;
+}
+
+/**
+ * Mahnung Arbeitsdienst.
+ */
+class PdfAdmMahnungArbeitsdienst extends PdfAdmRechnungArbeitsdienst {
+	use PdfAdmMahnungTrait;
 }

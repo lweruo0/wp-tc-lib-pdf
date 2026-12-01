@@ -1,0 +1,57 @@
+Muster-Angelverein e.V.
+https://example.org
+
+
+
+
+    Muster-Angelverein e.V., Postfach 123, 12345 Musterstadt
+    falls unzustellbar, bitte zurück                                             Muster-Angelverein e.V.
+                                                                                 Postfach 123
+                                                                                 12345 Musterstadt
+    Max Mustermann                                                               kasse@example.org
+    Musterweg 7
+    12345 Musterstadt
+                                                                                 IBAN:          DE02120300000000202051
+                                                                                 BIC:                     BYLADEM1001
+                                                                                 Rechnungsbetrag:              350,00 €
+                                                                                 Zahlungsfrist:              03.01.2027
+                                                                                 Verwendungszweck:          2026-B-0004
+                                                               Fotoüberweisung
+
+
+                                                                                 Musterstadt, den 20.12.2026
+  Zahlungserinnerung
+  Rechnung Nr. 2026-B-0004
+
+
+  Sehr geehrter Herr Mustermann,
+  Mitgliedsnummer: 745
+  die Lastschrift zu unserer Rechnung Nr. 2026-B-0004 vom 05.11.2026
+  wurde von Ihrer Bank zurückgegeben.
+  Bitte überweisen Sie den offenen Betrag einschließlich der uns entstandenen Gebühren:
+
+   Bezeichnung                                                   Anzahl                  Einzelpreis          Gesamtpreis
+   Aktivbeitrag                                                                                                  310,00 €
+   Bootsbeitrag                                                                                                   35,00 €
+   Rücklastschriftgebühr                                                                                           5,00 €
+
+
+   Nettobetrag                                                                                                   350,00 €
+   Offener Betrag                                                                                                350,00 €
+
+  Der offene Betrag von 350,00 € ist spätestens zum 03.01.2027 fällig.
+  Sollte bis dahin kein Zahlungseingang erfolgen, müssten wir weitere Schritte prüfen.
+  Falls Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als
+  gegenstandslos.
+
+
+
+
+  1. Vorsitzender                        2. Vorsitzender              Kassier                 Schriftführer
+
+
+
+
+  Bankverbindung
+  Muster-Angelverein e.V., Musterbank, BIC: BYLADEM1001, IBAN: DE02120300000000202051
+
