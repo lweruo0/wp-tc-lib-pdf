@@ -31,6 +31,14 @@ PdfRegistry::register('mahnung_merchandise', 'PdfMahnungMerchandise', $tc_lib_pd
 PdfRegistry::register('mahnung_antrag', 'PdfMahnungMitgliedsantrag', $tc_lib_pdf_templates . '/class-pdf-rechnung-mitgliedsantrag.php');
 PdfRegistry::register('mahnung_huette', 'PdfMahnungHuette', $tc_lib_pdf_templates . '/class-pdf-rechnung-huette.php');
 
+// Stornorechnungen: eigener Beleg zur unveränderten Rechnung, Nummer/Datum/Grund über snr, sdatum, grund
+// https://bfv-ehingen.de/?get_pdf=storno_erlaubnis&nr=2026-P-0148&snr=2026-PS-0001&sdatum=2026-12-01&grund=…&expires=…&key=…
+PdfRegistry::register('storno_erlaubnis', 'PdfStornoErlaubnis', $tc_lib_pdf_templates . '/class-pdf-rechnung-erlaubnis.php');
+PdfRegistry::register('storno_merchandise', 'PdfStornoMerchandise', $tc_lib_pdf_templates . '/class-pdf-rechnung-merchandise.php');
+PdfRegistry::register('storno_antrag', 'PdfStornoMitgliedsantrag', $tc_lib_pdf_templates . '/class-pdf-rechnung-mitgliedsantrag.php');
+PdfRegistry::register('storno_huette', 'PdfStornoHuette', $tc_lib_pdf_templates . '/class-pdf-rechnung-huette.php');
+PdfRegistry::register('storno_vorbereitungslehrgang', 'PdfStornoVorbereitungslehrgang', $tc_lib_pdf_templates . '/class-pdf-rechnung-vorbereitungslehrgang.php');
+
 // https://bfv-ehingen.de/?arbeitsdienstliste=1&dienst=17.01.2026&mgn=282&nonce=45042c927a
 PdfRegistry::register('liste_arbeitsdienst', 'PdfListeArbeitsdienst', $tc_lib_pdf_templates . '/class-pdf-liste-arbeitsdienst.php');
 // https://bfv-ehingen.de/?jugendteilnehmerliste=1&veranstaltung=12.09.2026&mgn=282&nonce=45042c927a

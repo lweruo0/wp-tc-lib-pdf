@@ -248,6 +248,12 @@ siehe insbesondere `wp-include/class-dashboard-pdf-links.php` und die Dispatcher
 - Font‑Probleme: `K_PATH_FONTS` prüfen oder die Font‑JSONs in `font/core`.
 
 ## Was wurde zuletzt gemacht (Repo‑Hinweis)
+- 2026-12-01: Stornorechnungen für alle Rechnungs-Templates
+  (`PdfRechnungBase::prepareStorno()`, Template-IDs `storno_*` und
+  `adm_storno_*`). Stornonummer, -datum und -grund über die signierten
+  Parameter `snr`, `sdatum`, `grund` (`OPTIONAL_SIGNED_PARAMS`: nur gesetzt
+  Teil der Signatur, bestehende Links bleiben gültig). Die Rechnung selbst
+  bleibt unverändert.
 - 2026-11-05: Signierte Links decken alle Auswahlparameter ab
   (`PdfDispatcherCore::SIGNED_PARAMS`); Links aus anderen Plugins müssen
   alle diese Parameter an `tc_lib_pdf_wp_create_pdf_url()` übergeben, nicht

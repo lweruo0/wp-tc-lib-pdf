@@ -169,4 +169,13 @@ return [
 		'mahnung_merchandise'  => 'rechnung_merchandise',
 		'mahnung_antrag'       => 'rechnung_antrag',
 	],
+
+	// Stornorechnungen nutzen die Daten der zugehörigen Rechnung plus Stornonummer, -datum und -grund.
+	'stornos' => [
+		'storno_erlaubnis'             => ['rechnung_erlaubnis', ['snr' => '2026-PS-0001', 'sdatum' => '2026-11-28', 'grund' => 'Doppelt bestellt']],
+		'storno_huette'                => ['rechnung_huette', ['snr' => '2026-HS-0001', 'sdatum' => '2026-11-28']],
+		'storno_merchandise'           => ['rechnung_merchandise', ['snr' => '2026-JS-00001', 'sdatum' => '28.11.2026', 'grund' => 'Rückgabe']],
+		'storno_vorbereitungslehrgang' => ['rechnung_vorbereitungslehrgang', ['snr' => '2026-LS-0001', 'sdatum' => '2026-11-28', 'grund' => 'Abmeldung']],
+		'storno_antrag'                => ['rechnung_antrag', ['sdatum' => '2026-11-28']],
+	],
 ];

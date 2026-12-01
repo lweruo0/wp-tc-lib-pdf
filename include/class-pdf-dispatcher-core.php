@@ -52,6 +52,20 @@ final class PdfDispatcherCore {
 		'ohnemahngebuehr',
 	];
 
+	/**
+	 * Weitere signierte Parameter (Stornorechnung: Nummer, Datum, Grund).
+	 *
+	 * Anders als SIGNED_PARAMS gehen sie nur in die Signatur ein, wenn sie
+	 * gesetzt sind. So bleibt die Signatur aller bestehenden Links gleich;
+	 * ein nachträglich angehängter oder entfernter Wert macht den Link
+	 * trotzdem ungültig. Reihenfolge nie ändern, nur hinten ergänzen.
+	 */
+	public const OPTIONAL_SIGNED_PARAMS = [
+		'snr',
+		'sdatum',
+		'grund',
+	];
+
 	// -----------------------------------------------------------------------
 	// Routing
 	// -----------------------------------------------------------------------
@@ -150,7 +164,7 @@ final class PdfDispatcherCore {
 	 */
 	public static function signedParamsFromQuery(array $query): ?array {
 		$params = [];
-		foreach (self::SIGNED_PARAMS as $name) {
+		foreach ([...self::SIGNED_PARAMS, ...self::OPTIONAL_SIGNED_PARAMS] as $name) {
 			if (!isset($query[$name])) {
 				continue;
 			}
@@ -174,7 +188,7 @@ final class PdfDispatcherCore {
 	 * @return array<string, mixed>|null null, wenn ein signierter Parameter kein Skalar ist.
 	 */
 	public static function normalizeParamsForLink(array $params): ?array {
-		foreach (self::SIGNED_PARAMS as $name) {
+		foreach ([...self::SIGNED_PARAMS, ...self::OPTIONAL_SIGNED_PARAMS] as $name) {
 			if (array_key_exists($name, $params)) {
 				if (!is_scalar($params[$name])) {
 					return null;
@@ -211,6 +225,17 @@ final class PdfDispatcherCore {
 				return null;
 			}
 			$parts[] = $name . '=' . rawurlencode(self::normalizeValue((string) $value));
+		}
+		// nur gesetzte optionale Parameter, damit bestehende Signaturen gleich bleiben
+		foreach (self::OPTIONAL_SIGNED_PARAMS as $name) {
+			$value = $params[$name] ?? '';
+			if (!is_scalar($value)) {
+				return null;
+			}
+			$value = self::normalizeValue((string) $value);
+			if ($value !== '') {
+				$parts[] = $name . '=' . rawurlencode($value);
+			}
 		}
 		return implode('|', $parts);
 	}

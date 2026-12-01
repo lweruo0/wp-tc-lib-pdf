@@ -1,0 +1,48 @@
+Muster-Angelverein e.V.
+https://example.org
+
+
+
+
+    Muster-Angelverein e.V., Postfach 123, 12345 Musterstadt
+    falls unzustellbar, bitte zurück                                        Muster-Angelverein e.V.
+                                                                            Postfach 123
+                                                                            12345 Musterstadt
+    Max Mustermann                                                          kasse@example.org
+    Musterweg 7
+    12345 Musterstadt
+
+
+
+
+                                                                            Musterstadt, den 26.11.2026
+  Stornorechnung Nr. 2025-ADS-0001 zur Rechnung Nr. 2025-AD-0002
+
+
+  Sehr geehrter Herr Mustermann,
+  Mitgliedsnummer: 745
+  hiermit stornieren wir unsere Rechnung Nr. 2025-AD-0002 vom 05.11.2026.
+  Grund: Stunden nachgetragen
+  Die Rechnung wird mit folgenden Beträgen aufgehoben:
+
+   Bezeichnung                                                 Anzahl               Einzelpreis          Gesamtpreis
+   Ersatzleistung Arbeitsdienst                                                                             -60,00 €
+
+
+   Nettobetrag                                                                                              -60,00 €
+   Stornobetrag                                                                                             -60,00 €
+
+  Die Rechnung Nr. 2025-AD-0002 ist damit gegenstandslos. Haben Sie den Betrag von 60,00 €
+  bereits bezahlt, erstatten wir ihn Ihnen. Andernfalls ist keine Zahlung mehr erforderlich.
+
+
+
+
+  1. Vorsitzender                        2. Vorsitzender          Kassier                Schriftführer
+
+
+
+
+  Bankverbindung
+  Muster-Angelverein e.V., Musterbank, BIC: BYLADEM1001, IBAN: DE02120300000000202051
+

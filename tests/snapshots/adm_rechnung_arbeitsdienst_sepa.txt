@@ -1,0 +1,57 @@
+Muster-Angelverein e.V.
+https://example.org
+
+
+
+
+    Muster-Angelverein e.V., Postfach 123, 12345 Musterstadt
+    falls unzustellbar, bitte zurück                                            Muster-Angelverein e.V.
+                                                                                Postfach 123
+                                                                                12345 Musterstadt
+    Max Mustermann                                                              kasse@example.org
+    Musterweg 7
+    12345 Musterstadt
+
+
+
+
+                                                                                Musterstadt, den 05.11.2026
+  Rechnung Nr. 2025-AD-0001
+
+
+  Sehr geehrter Herr Mustermann,
+  Mitgliedsnummer: 745
+  für das Leistungsjahr 2025 berechnen wir Ihnen den Ersatzbeitrag für nicht geleistete
+  Arbeitsstunden:
+   Bezeichnung                               Anzahl                 Einzelpreis      Gesamtpreis
+   Ersatzleistung Arbeitsdienst                                                                                120,00 €
+
+
+   Nettobetrag                                                                                                 120,00 €
+   Rechnungsbetrag                                                                                             120,00 €
+
+  Der Rechnungsbetrag von 120,00 € wird am 01.12.2026 per SEPA-Lastschrift von Ihrem Konto
+  DE02xxxxxxxxxxxxxx2051 eingezogen
+  (Mandatsreferenz BFV-0745, Gläubiger-ID DE98ZZZ09999999999).
+  Eine Überweisung ist nicht notwendig. Bitte sorgen Sie für ausreichende Deckung Ihres Kontos.
+
+
+
+   Arbeitsdienst 2025                                          Soll                              Ist         Fehlstunden
+   Stundensatz 20,00 €                                         10 h                             4h                   6h
+
+   Datum                        Einsatz                                                                         Stunden
+   12.04.2025                   Uferpflege Weiher                                                                    3h
+   20.09.2025                   Hüttenputz                                                                           1h
+
+
+
+
+  1. Vorsitzender                        2. Vorsitzender              Kassier                Schriftführer
+
+
+
+
+  Bankverbindung
+  Muster-Angelverein e.V., Musterbank, BIC: BYLADEM1001, IBAN: DE02120300000000202051
+

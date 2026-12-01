@@ -1,0 +1,48 @@
+Bezirksfischerei-Verein e.V. Ehingen/Donau
+https://bfv-ehingen.de
+
+
+
+
+    Muster-Angelverein e.V., Postfach 123, 12345 Musterstadt
+    falls unzustellbar, bitte zurück                                    Muster-Angelverein e.V.
+                                                                        Postfach 123
+                                                                        12345 Musterstadt
+    max@example.org                                                     kasse@example.org
+    Max Mustermann                                                      Steuernummer: 12345/67890
+    Musterweg 7
+    12345 Musterstadt
+
+
+
+
+                                                                        Musterstadt, den 28.11.2026
+  Stornorechnung Nr. 2026-HS-0001 zur Rechnung Nr. 2026-H-9002
+
+
+  Sehr geehrter Herr Mustermann,
+  hiermit stornieren wir unsere Rechnung Nr. 2026-H-9002 vom 04.04.2026.
+  Die Rechnung wird mit folgenden Beträgen aufgehoben:
+
+   Bezeichnung                                                 Anzahl           Einzelpreis       Gesamtpreis
+   Buchungspauschale kurz                                      1                 -126,05 €               -126,05 €
+
+
+   Nettobetrag                                                                                           -126,05 €
+   Umsatzsteuer 19%                                                                                       -23,95 €
+   Stornobetrag                                                                                          -150,00 €
+
+  Die Rechnung Nr. 2026-H-9002 ist damit gegenstandslos. Haben Sie den Betrag von 150,00 €
+  bereits bezahlt, erstatten wir ihn Ihnen. Andernfalls ist keine Zahlung mehr erforderlich.
+
+
+
+
+  1. Vorsitzender               2. Vorsitzender            Kassier                   Schriftführer
+  Anna Erste                    Bernd Zweiter              Carla Kasse               Dieter Schrift
+  Am Weiher 1                   Am Weiher 2                Am Weiher 3               Am Weiher 4
+  12345 Musterstadt             12345 Musterstadt          12345 Musterstadt         12345 Musterstadt
+  0123 456701                   0123 456702                0123 456703               0123 456704
+  Bankverbindung
+  Muster-Angelverein e.V., Musterbank, BIC: BYLADEM1001, IBAN: DE02120300000000202051
+

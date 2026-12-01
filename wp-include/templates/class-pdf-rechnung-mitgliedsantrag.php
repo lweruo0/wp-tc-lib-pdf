@@ -140,3 +140,24 @@ class PdfMahnungMitgliedsantrag extends PdfRechnungMitgliedsantrag {
 		$this->setFileName($this->dateiname('mahnung', trim((string) $this->getUrl('mnr', ''))));
 	}
 }
+
+/**
+ * Stornorechnung Mitgliedsantrag.
+ *
+ * Eigener Beleg zur unveränderten Rechnung (PdfRechnungBase::prepareStorno()).
+ * Stornonummer, -datum und -grund über die signierten URL-Parameter snr, sdatum, grund.
+ */
+class PdfStornoMitgliedsantrag extends PdfRechnungMitgliedsantrag {
+
+	/**
+	 * Load data for this template.
+	 *
+	 * @return void
+	 */
+	protected function loadData(): void {
+		parent::loadData();
+
+		$this->setFormdata($this->prepareStorno($this->getAllFormdata(), 'Stornorechnung Mitgliedsantrag'));
+		$this->setFileName($this->stornoDateiname('storno'));
+	}
+}

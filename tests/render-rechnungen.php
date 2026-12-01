@@ -1,6 +1,6 @@
 <?php
 /**
- * Rendert alle Rechnungs- und Mahnungs-Templates ohne WordPress und
+ * Rendert alle Rechnungs-, Mahnungs- und Storno-Templates ohne WordPress und
  * vergleicht den Text mit gespeicherten Snapshots.
  *
  * Aufruf:
@@ -79,6 +79,10 @@ function normalize_text(string $text, DateTimeZone $tz): string {
 $cases = $fixtures['cases'];
 foreach ($fixtures['mahnungen'] as $id => $rechnungId) {
 	$cases[$id] = $cases[$rechnungId];
+}
+foreach ($fixtures['stornos'] as $id => [$rechnungId, $stornoParams]) {
+	[$query, $formdata] = $cases[$rechnungId];
+	$cases[$id] = [$query + $stornoParams, $formdata];
 }
 ksort($cases);
 

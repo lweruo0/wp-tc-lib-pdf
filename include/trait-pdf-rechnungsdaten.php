@@ -261,8 +261,10 @@ trait PdfRechnungsdatenTrait {
 
 		$font = $this->font->insert($this->pon, 'helvetica', 'B', 11);
 		$out .= $font['out'];
+		// Titel: "Rechnung Nr. …", bei Stornorechnungen formdata['dokument_titel']
+		$titel = (string) $this->getForm('dokument_titel', '');
 		$out .= $this->getTextCell(
-			txt: 'Rechnung Nr. ' . $rechnungsnummer,
+			txt: $titel !== '' ? $titel : 'Rechnung Nr. ' . $rechnungsnummer,
 			posx: 25.0,
 			posy: $y,
 			width: 165.0,
@@ -376,7 +378,7 @@ trait PdfRechnungsdatenTrait {
 			foreach ($steuerJeSatz as $satz => $betrag) {
 				$y = $this->add_Zeile(25, $y, self::ROW_HEIGHT, 100, 5, 30, 30, 'Umsatzsteuer ' . $satz . '%', '', '', number_format($betrag, 2, ',', '') . ' €', 255);
 			}
-		} elseif ($this->getForm('steuer', 0) > 0) {
+		} elseif (abs((float) $this->getForm('steuer', 0)) >= 0.005) {
 			$y = $this->add_Zeile(25, $y, self::ROW_HEIGHT, 100, 5, 30, 30, $this->getForm('bezeichnung_steuer', 'Umsatzsteuer'), '', '', number_format($this->getForm('steuer', 0), 2, ',', '') . ' €', 255);
 		}
 
@@ -384,7 +386,7 @@ trait PdfRechnungsdatenTrait {
 			$y = $this->add_Zeile(25, $y, self::ROW_HEIGHT, 100, 5, 30, 30, 'Mahngebühr', '', '', number_format($this->getForm('mahngebuehr', 0), 2, ',', '') . ' €', 255);
 		}
 
-		$y = $this->add_Zeile(25, $y, self::ROW_HEIGHT, 100, 5, 30, 30, 'Rechnungsbetrag', '', '', number_format($this->getForm('brutto', 0), 2, ',', '') . ' €', 230, 'BU');
+		$y = $this->add_Zeile(25, $y, self::ROW_HEIGHT, 100, 5, 30, 30, (string) $this->getForm('label_betrag', 'Rechnungsbetrag'), '', '', number_format($this->getForm('brutto', 0), 2, ',', '') . ' €', 230, 'BU');
 
 		$y += self::ROW_HEIGHT*0.5;
 		$font = $this->font->insert($this->pon, 'helvetica', '', 11);

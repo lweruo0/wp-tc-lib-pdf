@@ -106,7 +106,7 @@ sind umgesetzt. Die Rechnungserstellung in Admidio ist in
             │
             └─→ PdfTemplate
                     │
-                    ├─→ PdfRechnungBase (abstract; 5 Traits, render(), prepareRechnung(), prepareMahnung())
+                    ├─→ PdfRechnungBase (abstract; 5 Traits, render(), prepareRechnung(), prepareMahnung(), prepareStorno())
                     │       ├─→ PdfRechnungErlaubnis ──→ PdfMahnungErlaubnis
                     │       ├─→ PdfRechnungMerchandise ──→ PdfMahnungMerchandise
                     │       ├─→ PdfRechnungHuette ──→ PdfMahnungHuette
@@ -201,6 +201,7 @@ war:
 | `prepareRechnung(array $raw, string $documenttype)` | Empfänger (aus `rechnung_*` oder neutralen Keys), Rücksendehinweis, Absender, Datum, Zahlungsfrist, Steuer-Label, `text_below` |
 | `rechnungTextBelow(array)` | Standardtext unter dem Rechnungsblock (BGB-Hinweis); überschreibbar |
 | `prepareMahnung(array, string $documenttype, ?bool $zweite, ?bool $ohneGebuehr)` | Zahlungserinnerungs-Überschrift, Mahngebühr aus Option `mahngebuehr` (doppelt bei zweiter Mahnung), erhöht `brutto`, setzt Texte. Bei `brutto` 0,00 unverändert. `null` liest die URL-Parameter `zweitemahnung`/`ohnemahngebuehr` |
+| `prepareStorno(array, string $documenttype, ?string $nummer, ?string $datum, ?string $grund)` | Stornorechnung als eigener Beleg zur unveränderten Rechnung: Titel „Stornorechnung Nr. … zur Rechnung Nr. …“, alle Beträge (Posten, Versand, Rabatt, Netto, Steuer je Satz, Brutto) mit umgekehrtem Vorzeichen, kein Überweisungsblock, keine Mahngebühr, Texte mit Bezug auf die Rechnung. `null` liest formdata (`stornonummer`, `storno_datum`, `storno_grund`), sonst die URL-Parameter `snr`/`sdatum`/`grund`; ohne Nummer `<Rechnungsnummer>-S`, ohne Datum heute. Je Rechnungs-Template eine Klasse `PdfStorno…` (Template-IDs `storno_erlaubnis`, `storno_merchandise`, `storno_antrag`, `storno_huette`, `storno_vorbereitungslehrgang`, `adm_storno_beitrag`, `adm_storno_arbeitsdienst`) |
 | `mahnungTextsBefore(array)` / `mahnungTextBelow(array)` | Mahnungstexte; überschreibbar |
 | `formatBetrag(float)` / `posten(...)` | Hilfsfunktionen für Beträge und Rechnungsposten |
 
@@ -283,7 +284,10 @@ seit Phase 2b) verbindet Template-ID,
 Ablaufdatum und alle Parameter aus `PdfDispatcherCore::SIGNED_PARAMS`
 (`nr`, `mnr`, `jahr`, `dienst`, `veranstaltung`, `Mitgliedsnummer`, `verein`,
 `zweitemahnung`, `ohnemahngebuehr`) in fester Reihenfolge, URL-kodiert und mit
-`|` getrennt. Fehlende Parameter gehen leer ein. Ein Request, dessen Rohwert
+`|` getrennt. Fehlende Parameter gehen leer ein. Danach folgen die
+`PdfDispatcherCore::OPTIONAL_SIGNED_PARAMS` (`snr`, `sdatum`, `grund` für
+Stornorechnungen), aber nur, wenn sie gesetzt sind; so bleiben die Signaturen
+aller älteren Links unverändert. Ein Request, dessen Rohwert
 sich durch `PdfDispatcherCore::normalizeValue()` (entspricht
 `sanitize_text_field()`) ändern würde, wird abgewiesen. Den HMAC bildet
 `PdfDispatcherCore::hmac()` = `hash_hmac('md5', $data, getSecret())`, in

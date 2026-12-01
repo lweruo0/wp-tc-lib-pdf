@@ -1,0 +1,52 @@
+Muster-Angelverein e.V.
+https://example.org
+
+
+
+
+    Muster-Angelverein e.V., Postfach 123, 12345 Musterstadt
+    falls unzustellbar, bitte zurück                                             Muster-Angelverein e.V.
+                                                                                 Postfach 123
+                                                                                 12345 Musterstadt
+    Erika Musterfrau                                                             kasse@example.org
+    Musterweg 7
+    12345 Musterstadt
+                                                                                 IBAN:          DE02120300000000202051
+                                                                                 BIC:                     BYLADEM1001
+                                                                                 Rechnungsbetrag:              580,00 €
+                                                                                 Zahlungsfrist:              01.12.2026
+                                                                                 Verwendungszweck:          2026-B-0002
+                                                               Fotoüberweisung
+
+
+                                                                                 Musterstadt, den 05.11.2026
+  Rechnung Nr. 2026-B-0002
+
+
+  Guten Tag Erika Musterfrau,
+  Mitgliedsnummer: 745
+  für Ihre Aufnahme in den Verein berechnen wir Ihnen:
+
+   Bezeichnung                                                   Anzahl                  Einzelpreis          Gesamtpreis
+   Bearbeitungsgebühr                                                                                             20,00 €
+   Erstbesatz                                                                                                    250,00 €
+   Aktiv                                                                                                         310,00 €
+
+
+   Nettobetrag                                                                                                   580,00 €
+   Rechnungsbetrag                                                                                               580,00 €
+
+  Bitte überweisen Sie den Rechnungsbetrag von 580,00 € bis zum 01.12.2026 unter Angabe der
+  Rechnungsnummer auf das oben angegebene Konto.
+
+
+
+
+  1. Vorsitzender                        2. Vorsitzender              Kassier                 Schriftführer
+
+
+
+
+  Bankverbindung
+  Muster-Angelverein e.V., Musterbank, BIC: BYLADEM1001, IBAN: DE02120300000000202051
+

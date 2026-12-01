@@ -1,0 +1,49 @@
+Muster-Angelverein e.V.
+https://example.org
+
+
+
+
+    Muster-Angelverein e.V., Postfach 123, 12345 Musterstadt
+    falls unzustellbar, bitte zurück                                        Muster-Angelverein e.V.
+                                                                            Postfach 123
+                                                                            12345 Musterstadt
+    Max Mustermann                                                          kasse@example.org
+    Musterweg 7
+    12345 Musterstadt
+
+
+
+
+                                                                            Musterstadt, den 05.11.2026
+  Rechnung Nr. 2026-B-0001
+
+
+  Sehr geehrter Herr Mustermann,
+  Mitgliedsnummer: 745
+  für das Beitragsjahr 2026 berechnen wir Ihnen:
+
+   Bezeichnung                                                 Anzahl               Einzelpreis          Gesamtpreis
+   Aktiv                                                                                                    310,00 €
+   2. Angel                                                                                                  20,00 €
+
+
+   Nettobetrag                                                                                              330,00 €
+   Rechnungsbetrag                                                                                          330,00 €
+
+  Der Rechnungsbetrag von 330,00 € wird am 01.12.2026 per SEPA-Lastschrift von Ihrem Konto
+  DE02xxxxxxxxxxxxxx2051 eingezogen
+  (Mandatsreferenz BFV-0745, Gläubiger-ID DE98ZZZ09999999999).
+  Eine Überweisung ist nicht notwendig. Bitte sorgen Sie für ausreichende Deckung Ihres Kontos.
+
+
+
+
+  1. Vorsitzender                        2. Vorsitzender          Kassier                Schriftführer
+
+
+
+
+  Bankverbindung
+  Muster-Angelverein e.V., Musterbank, BIC: BYLADEM1001, IBAN: DE02120300000000202051
+

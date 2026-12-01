@@ -10,6 +10,7 @@
  *    („Eine Überweisung ist nicht notwendig.“).
  *  - MAN:  Überweisungsblock mit Vereins-IBAN, Zahlungsfrist, Verwendungszweck und EPC-QR-Code.
  * Storniert: eigene Datei rechnung_<nr>_storniert.pdf mit Vermerk; die ausgestellte Datei bleibt.
+ * Stornorechnung: eigener Beleg storno_<stornonummer>.pdf (adm_storno_beitrag, adm_storno_arbeitsdienst).
  *
  * Siehe KONZEPT-ADMIDIO-RECHNUNGEN.md, Abschnitt 7, und docs/konzept-rechnungen-pdf.md des Plugins.
  *
@@ -258,4 +259,96 @@ class PdfAdmRechnungArbeitsdienst extends PdfAdmRechnungBeitrag {
 			$this->add_Zeile(25, $y, static::ROW_HEIGHT, 30, 105, 0, 30, '', '… und ' . (count($entries) - static::MAX_ENTRIES) . ' weitere Einsätze', '', '', 255);
 		}
 	}
+}
+
+/**
+ * Stornorechnung zu einer Rechnung des Plugins Mitgliedsbeitrag (eigener Beleg, die Rechnung bleibt unverändert).
+ *
+ * Daten aus InvoicePdfData::load() (Plugin ab 7.0.0): $data['stornos'] = [Nummer => ['number', 'date' (Y-m-d), 'reason',
+ * 'positions' => [['label', 'amount'], …]], …]; gewählt wird über den URL-Parameter snr (ohne snr die letzte).
+ * Einzeln als $data['storno'] geht ebenfalls. Ohne beides (Plugin vor 7.0.0) gelten die stornierten Positionen der
+ * Rechnung sowie cancel_date und cancel_reason; die Nummer kommt dann aus snr, sonst "<nr>-S".
+ */
+trait PdfAdmStornoTrait {
+
+	protected function loadData(): void {
+		parent::loadData();
+
+		$data   = $this->invoice;
+		$storno = is_array($data['storno'] ?? null) ? $data['storno'] : [];
+		if ($storno === [] && is_array($data['stornos'] ?? null) && $data['stornos'] !== []) {
+			$snr = (string) $this->getUrl('snr', '');
+			if ($snr !== '' && !isset($data['stornos'][$snr])) {
+				PdfRuntime::platform()->fail('Stornorechnung nicht gefunden', 404);
+			}
+			$storno = (array) ($snr !== '' ? $data['stornos'][$snr] : end($data['stornos']));
+		}
+		$source = isset($storno['positions']) && is_array($storno['positions'])
+			? $storno['positions']
+			: array_filter((array) ($data['positions'] ?? []), static fn (array $position): bool => !empty($position['cancelled']));
+
+		$posten = [];
+		$sum    = 0.0;
+		foreach ($source as $position) {
+			$amount   = round((float) ($position['amount'] ?? 0), 2);
+			$sum     += $amount;
+			$posten[] = $this->posten((string) ($position['label'] ?? ''), '', '', $amount);
+		}
+		if ($posten === []) {
+			PdfRuntime::platform()->fail('Die Rechnung hat keine stornierten Positionen', 404);
+		}
+
+		$formdata = $this->getAllFormdata();
+		$formdata['rechnungsposten']         = $posten;
+		$formdata['netto']                   = round($sum, 2);
+		$formdata['brutto']                  = round($sum, 2);
+		$formdata['text_zahlungserinnerung'] = '';
+		// Teilstorno: weniger als der Rechnungsbetrag (mfi_amount = Betrag der ausgestellten Rechnung)
+		$formdata['storno_teilweise'] = abs(round($sum, 2)) < abs(round((float) ($data['amount'] ?? $sum), 2)) - 0.004;
+
+		$optional = static fn (mixed $value): ?string => is_scalar($value) && trim((string) $value) !== '' ? (string) $value : null;
+		$formdata = $this->prepareStorno(
+			$formdata,
+			'Stornorechnung ' . substr($this->documentType(), strlen('Rechnung ')),
+			$optional($storno['number'] ?? null),
+			$optional($storno['date'] ?? ($data['cancel_date'] ?? null)),
+			$optional($storno['reason'] ?? ($data['cancel_reason'] ?? null)),
+		);
+
+		$memberNumber = trim((string) ($data['recipient']['member_number'] ?? ''));
+		if ($memberNumber !== '') {
+			array_unshift($formdata['texts_before'], 'Mitgliedsnummer: ' . $memberNumber);
+		}
+
+		$this->setFormdata($formdata);
+		$this->setFileName($this->stornoDateiname('storno'));
+	}
+
+	/**
+	 * Nur die Briefseite; beim Arbeitsdienst ohne Soll/Ist und Einsätze.
+	 */
+	protected function render(): void {
+		$this->renderRechnungSeite();
+	}
+
+	/**
+	 * Ohne Überweisungsblock und ohne Lastschrift-Ankündigung.
+	 */
+	protected function renderRechnungSeite(): float {
+		return PdfRechnungBase::renderRechnungSeite();
+	}
+}
+
+/**
+ * Stornorechnung Mitgliedsbeitrag.
+ */
+class PdfAdmStornoBeitrag extends PdfAdmRechnungBeitrag {
+	use PdfAdmStornoTrait;
+}
+
+/**
+ * Stornorechnung Arbeitsdienst.
+ */
+class PdfAdmStornoArbeitsdienst extends PdfAdmRechnungArbeitsdienst {
+	use PdfAdmStornoTrait;
 }

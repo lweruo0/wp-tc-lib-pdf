@@ -74,3 +74,24 @@ class PdfMahnungMerchandise extends PdfRechnungMerchandise {
 		$this->setFormdata($this->prepareMahnung($this->getAllFormdata(), 'Mahnung'));
 	}
 }
+
+/**
+ * Stornorechnung Merchandise.
+ *
+ * Eigener Beleg zur unveränderten Rechnung (PdfRechnungBase::prepareStorno()).
+ * Stornonummer, -datum und -grund über die signierten URL-Parameter snr, sdatum, grund.
+ */
+class PdfStornoMerchandise extends PdfRechnungMerchandise {
+
+	/**
+	 * Load data for this template.
+	 *
+	 * @return void
+	 */
+	protected function loadData(): void {
+		parent::loadData();
+
+		$this->setFormdata($this->prepareStorno($this->getAllFormdata(), 'Stornorechnung Merchandise'));
+		$this->setFileName($this->stornoDateiname('storno_merchandise'));
+	}
+}

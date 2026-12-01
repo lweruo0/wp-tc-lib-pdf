@@ -128,3 +128,24 @@ class PdfMahnungVorbereitungslehrgang extends PdfRechnungVorbereitungsLehrgang2 
 		return $this->rechnungTextBelow($formdata);
 	}
 }
+
+/**
+ * Stornorechnung Vorbereitungslehrgang.
+ *
+ * Eigener Beleg zur unveränderten Rechnung (PdfRechnungBase::prepareStorno()).
+ * Stornonummer, -datum und -grund über die signierten URL-Parameter snr, sdatum, grund.
+ */
+class PdfStornoVorbereitungslehrgang extends PdfRechnungVorbereitungsLehrgang2 {
+
+	/**
+	 * Load data for this template.
+	 *
+	 * @return void
+	 */
+	protected function loadData(): void {
+		parent::loadData();
+
+		$this->setFormdata($this->prepareStorno($this->getAllFormdata(), 'Stornorechnung Vorbereitungslehrgang'));
+		$this->setFileName($this->stornoDateiname('storno'));
+	}
+}

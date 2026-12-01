@@ -2,9 +2,9 @@
 /**
  * Rechnungsbasis.
  *
- * Gemeinsame Grundlage aller Rechnungs- und Mahnungs-Templates. Enthält den
- * Teil, der in jedem Rechnungs-Template identisch ist: Trait-Satz, Aufbau der
- * Seite, Aufbereitung der Standardfelder und die Mahnungslogik.
+ * Gemeinsame Grundlage aller Rechnungs-, Mahnungs- und Storno-Templates. Enthält
+ * den Teil, der in jedem Rechnungs-Template identisch ist: Trait-Satz, Aufbau der
+ * Seite, Aufbereitung der Standardfelder, die Mahnungs- und die Stornologik.
  *
  * Ein konkretes Template implementiert nur noch loadData(): Rohdaten holen,
  * prepareRechnung() aufrufen, Rechnungsposten und Anschreibentext setzen,
@@ -104,7 +104,10 @@ abstract class PdfRechnungBase extends PdfTemplate {
 		$this->add_adress_field();
 		$this->add_falzmarken();
 		$this->add_absender();
-		$this->add_rechnungsdaten();
+		// Stornorechnung: kein Überweisungsblock (IBAN, Frist, Verwendungszweck, QR-Code)
+		if (!$this->getForm('storno', false)) {
+			$this->add_rechnungsdaten();
+		}
 		$y = $this->add_anschreiben_rechnung(static::ANSCHREIBEN_Y);
 		$y += static::ROW_HEIGHT * 0.5;
 		return $this->add_rechnung_block($y);
@@ -292,6 +295,202 @@ abstract class PdfRechnungBase extends PdfTemplate {
 		$text .= "\nFalls Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.";
 
 		return $text;
+	}
+
+	// -----------------------------------------------------------------------
+	// Datenaufbereitung Stornorechnung
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Aus einer bereits aufbereiteten Rechnung eine Stornorechnung ableiten.
+	 *
+	 * Die Stornorechnung ist ein eigener Beleg mit eigener Nummer; die
+	 * Originalrechnung bleibt unverändert. Alle Beträge (Posten, Versand,
+	 * Rabatt, Netto, Steuer je Satz, Brutto) werden mit umgekehrtem Vorzeichen
+	 * ausgewiesen, Versand und Rabatt als eigene Posten. Es gibt keinen
+	 * Überweisungsblock und keine Mahngebühr.
+	 *
+	 * Nummer, Datum und Grund: Parameter, sonst formdata (stornonummer,
+	 * storno_datum, storno_grund), sonst die signierten URL-Parameter snr,
+	 * sdatum, grund. Ohne Nummer gilt "<Rechnungsnummer>-S"; der Host sollte
+	 * eine eigene Nummer aus seinem Nummernkreis liefern. Ohne Datum gilt heute
+	 * (Vereinszeitzone). Datum als Y-m-d oder d.m.Y.
+	 *
+	 * Teilstorno: formdata['storno_teilweise'] = true, wenn nur einzelne Posten der
+	 * Rechnung storniert werden; die Texte sagen dann, dass die übrigen Posten bestehen
+	 * bleiben (statt „Die Rechnung ist gegenstandslos“).
+	 *
+	 * @param array<string, mixed> $formdata     Aufbereitete Rechnungsdaten (nach prepareRechnung()).
+	 * @param string               $documenttype z. B. 'Stornorechnung Erlaubnisschein'.
+	 * @param string|null          $stornonummer
+	 * @param string|null          $stornodatum
+	 * @param string|null          $grund
+	 *
+	 * @return array<string, mixed>
+	 */
+	protected function prepareStorno(
+		array $formdata,
+		string $documenttype,
+		?string $stornonummer = null,
+		?string $stornodatum = null,
+		?string $grund = null,
+	): array {
+		$nr = (string) ($formdata['rechnungsnummer'] ?? '');
+
+		$stornonummer = trim($stornonummer ?? (string) ($formdata['stornonummer'] ?? $this->getUrl('snr', '')));
+		if ($stornonummer === '') {
+			$stornonummer = $nr . '-S';
+		}
+		$stornodatum = trim($stornodatum ?? (string) ($formdata['storno_datum'] ?? $this->getUrl('sdatum', '')));
+		$grund       = trim($grund ?? (string) ($formdata['storno_grund'] ?? $this->getUrl('grund', '')));
+
+		$formdata['storno']                   = true;
+		$formdata['documenttype']             = $documenttype;
+		$formdata['original_rechnungsnummer'] = $nr;
+		$formdata['original_date']            = (string) ($formdata['date'] ?? '');
+		$formdata['stornonummer']             = $stornonummer;
+		$formdata['storno_grund']             = $grund;
+		$formdata['date']                     = ($this->parseDatum($stornodatum) ?? $this->now())->format('d.m.Y');
+		$formdata['dokument_titel']           = "Stornorechnung Nr. {$stornonummer} zur Rechnung Nr. {$nr}";
+		$formdata['label_betrag']             = 'Stornobetrag';
+		$formdata['text_zahlungserinnerung']  = '';
+		$formdata['mahngebuehr']              = 0.0;
+
+		// Posten mit umgekehrtem Vorzeichen; Text-Preise (z. B. 'inkl.') bleiben
+		$posten = [];
+		foreach ((array) ($formdata['rechnungsposten'] ?? []) as $zeile) {
+			$zeile['einzelpreis'] = $this->negiere($zeile['einzelpreis'] ?? '');
+			$zeile['gesamtpreis'] = $this->negiere($zeile['gesamtpreis'] ?? '');
+			$posten[] = $zeile;
+		}
+		$versand = (float) ($formdata['preis_versand_netto'] ?? 0);
+		if ($versand > 0) {
+			$posten[] = $this->posten('Druck-/Versandkostenpauschale', '', '', -$versand);
+			$formdata['preis_versand_netto'] = 0.0;
+		}
+		$rabatt = (float) ($formdata['rabatt_netto'] ?? 0);
+		if ($rabatt > 0) {
+			$code     = trim((string) ($formdata['rabattcode'] ?? ''));
+			$posten[] = $this->posten('Rabatt' . ($code !== '' ? " ({$code})" : ''), '', '', $rabatt);
+			$formdata['rabatt_netto'] = 0.0;
+		}
+		$formdata['rechnungsposten'] = $posten;
+
+		foreach (['netto', 'steuer', 'brutto'] as $key) {
+			if (isset($formdata[$key]) && is_numeric($formdata[$key])) {
+				$formdata[$key] = $this->negiere((float) $formdata[$key]);
+			}
+		}
+		if (isset($formdata['steuer_je_satz']) && is_array($formdata['steuer_je_satz'])) {
+			foreach ($formdata['steuer_je_satz'] as $satz => $betrag) {
+				if (is_numeric($betrag)) {
+					$formdata['steuer_je_satz'][$satz] = $this->negiere((float) $betrag);
+				}
+			}
+		}
+
+		$formdata['texts_before'] = $this->stornoTextsBefore($formdata);
+		$formdata['text_below']   = $this->stornoTextBelow($formdata);
+
+		return $formdata;
+	}
+
+	/**
+	 * Anschreiben der Stornorechnung (Zeilen vor dem Rechnungsblock).
+	 *
+	 * @param array<string, mixed> $formdata Aufbereitete Stornodaten.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function stornoTextsBefore(array $formdata): array {
+		$nr    = (string) ($formdata['original_rechnungsnummer'] ?? '');
+		$datum = (string) ($formdata['original_date'] ?? '');
+		$grund = (string) ($formdata['storno_grund'] ?? '');
+
+		// Das Anschreiben setzt jede Zeile mit fester Höhe: keine Zeile darf umbrechen,
+		// deshalb der Grund in einer eigenen, gekürzten Zeile.
+		$vom = $datum !== '' ? " vom {$datum}" : '';
+		if (!empty($formdata['storno_teilweise'])) {
+			$texts = ["hiermit stornieren wir einzelne Posten unserer Rechnung Nr. {$nr}{$vom}."];
+		} else {
+			$texts = ["hiermit stornieren wir unsere Rechnung Nr. {$nr}{$vom}."];
+		}
+		if ($grund !== '') {
+			$texts[] = 'Grund: ' . mb_strimwidth($grund, 0, 70, '…');
+		}
+		$texts[] = !empty($formdata['storno_teilweise'])
+			? 'Folgende Posten werden aufgehoben:'
+			: 'Die Rechnung wird mit folgenden Beträgen aufgehoben:';
+
+		return $texts;
+	}
+
+	/**
+	 * Text unter dem Rechnungsblock der Stornorechnung.
+	 *
+	 * @param array<string, mixed> $formdata Aufbereitete Stornodaten.
+	 *
+	 * @return string
+	 */
+	protected function stornoTextBelow(array $formdata): string {
+		$nr     = (string) ($formdata['original_rechnungsnummer'] ?? '');
+		$betrag = $this->formatBetrag(abs((float) ($formdata['brutto'] ?? 0)));
+
+		if (!empty($formdata['storno_teilweise'])) {
+			return "Die übrigen Posten der Rechnung Nr. {$nr} bleiben bestehen. Haben Sie den stornierten Betrag von {$betrag} "
+				. 'bereits bezahlt, erstatten wir ihn Ihnen.';
+		}
+		return "Die Rechnung Nr. {$nr} ist damit gegenstandslos. Haben Sie den Betrag von {$betrag} bereits bezahlt, "
+			. 'erstatten wir ihn Ihnen. Andernfalls ist keine Zahlung mehr erforderlich.';
+	}
+
+	/**
+	 * Dateiname der Stornorechnung aus der Stornonummer, z. B. "storno_2026-P-0148-S.pdf".
+	 *
+	 * @param string $prefix z. B. 'storno' oder 'storno_huette'.
+	 *
+	 * @return string
+	 */
+	protected function stornoDateiname(string $prefix = 'storno'): string {
+		$nr = (string) preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) $this->getForm('stornonummer', ''));
+		return $prefix . '_' . ($nr !== '' ? $nr : 'ohne_nummer') . '.pdf';
+	}
+
+	/**
+	 * Betrag mit umgekehrtem Vorzeichen; Text bleibt Text, 0 bleibt 0 (kein "-0,00 €").
+	 *
+	 * @param float|string $wert
+	 *
+	 * @return float|string
+	 */
+	protected function negiere(float|string $wert): float|string {
+		if (is_string($wert) && !is_numeric($wert)) {
+			return $wert;
+		}
+		$zahl = (float) $wert;
+		return abs($zahl) < 0.005 ? 0.0 : -$zahl;
+	}
+
+	/**
+	 * Datum als Y-m-d oder d.m.Y in der Vereinszeitzone, sonst null.
+	 *
+	 * @param string $datum
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	protected function parseDatum(string $datum): ?DateTimeImmutable {
+		$datum = trim($datum);
+		if ($datum === '') {
+			return null;
+		}
+		$tz = $this->now()->getTimezone();
+		foreach (['!Y-m-d', '!d.m.Y'] as $format) {
+			$wert = DateTimeImmutable::createFromFormat($format, substr($datum, 0, 10), $tz);
+			if ($wert instanceof DateTimeImmutable) {
+				return $wert;
+			}
+		}
+		return null;
 	}
 
 	// -----------------------------------------------------------------------
