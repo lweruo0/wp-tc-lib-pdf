@@ -1,7 +1,7 @@
 {
   "name": "oliver-ruoss/tc-lib-pdf-wp",
   "description": "WordPress bootstrap for tc-lib-pdf",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "wordpress-plugin",
   "require": {
     "php": "^8.5",
