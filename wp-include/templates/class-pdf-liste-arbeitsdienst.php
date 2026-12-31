@@ -29,6 +29,11 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 	private const ROW_HEIGHT = 8;
 	/** Maximum number of rows per page. */
 	private const ROWS_PER_PAGE = 25;
+	/** Breite des Motorsägen-Symbols in der Namensspalte (mm). */
+	private const SAEGE_W = 7.0;
+
+	/** Bild-ID des Motorsägen-Symbols (einmal je Dokument). */
+	private ?int $saegeImageId = null;
 
 	/* column widths for the table */
 	private const COL_WIDTHS = [
@@ -241,6 +246,44 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 
 
 	/**
+	 * Hat der Teilnehmer den Motorsägenschein (Feld motorsaegenschein der Anmeldung, wie in der Übersicht)?
+	 *
+	 * @param array<string, mixed> $anmeldung Anmeldung
+	 * @return bool
+	 */
+	private function hat_motorsaegenschein(array $anmeldung): bool {
+		$wert = $anmeldung['motorsaegenschein'] ?? '';
+		if (class_exists('bfvarbeitsdienst') && method_exists('bfvarbeitsdienst', 'motorsaege_angehakt')) {
+			return (bool) bfvarbeitsdienst::motorsaege_angehakt($wert);
+		}
+		return '' !== trim((string) (is_array($wert) ? implode('', $wert) : $wert)) && '0' !== (string) $wert;
+	}
+
+	/**
+	 * Kleines Motorsägen-Symbol rechts in der Namensspalte (31.12.2026).
+	 *
+	 * @param float $y Oberkante der Zeile
+	 * @return void
+	 */
+	private function add_saege(float $y): void {
+		$datei = TC_LIB_PDF_DIR . '/include/images/motorsaege.png';
+		if (!is_file($datei)) {
+			return;
+		}
+		if ($this->saegeImageId === null) {
+			$this->saegeImageId = $this->image->add($datei);
+		}
+		$key = $this->image->getKey($datei);
+		$dim = $this->image->getImageDimensionsByKey($key, (int) self::SAEGE_W, 0, true);
+		$w = (float) $dim['width'];
+		$h = (float) $dim['height'];
+		$x = self::TABLE_POSITION_X + self::COL_WIDTHS[0] + self::COL_WIDTHS[1] - $w - 1.0;
+		$page = $this->page->getPage();
+		$out = $this->image->getSetImage($this->saegeImageId, $x, $y + (self::ROW_HEIGHT - $h) / 2, $w, $h, $page['height']);
+		$this->page->addContent($out);
+	}
+
+	/**
 	 * Render the PDF document.
 	 *
 	 * @return void
@@ -276,6 +319,9 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 			}
 			$nr++;
 			$this->add_line_table($y, $nr, $anmeldung['name'] ?? '', $anmeldung['beruf'] ?? '', $anmeldung['mitgliedsnummer'] ?? '');
+			if ($this->hat_motorsaegenschein($anmeldung)) {
+				$this->add_saege($y);
+			}
 			$y += self::ROW_HEIGHT;
 		}
         $Anzahl_leerzeilen = self::ROWS_PER_PAGE - $nr;
