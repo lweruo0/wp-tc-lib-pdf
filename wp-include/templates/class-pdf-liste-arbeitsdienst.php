@@ -29,7 +29,7 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 	private const ROW_HEIGHT = 8;
 	/** Maximum number of rows per page. */
 	private const ROWS_PER_PAGE = 25;
-	/** Breite des Motorsägen-Symbols in der Namensspalte (mm). */
+	/** Breite des Motorsägen-Symbols links neben der Tabelle (mm). */
 	private const SAEGE_W = 7.0;
 
 	/** Bild-ID des Motorsägen-Symbols (einmal je Dokument). */
@@ -260,7 +260,7 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 	}
 
 	/**
-	 * Kleines Motorsägen-Symbol rechts in der Namensspalte (31.12.2026).
+	 * Kleines Motorsägen-Symbol links neben der Tabelle, auf Höhe der Zeile (31.12.2026).
 	 *
 	 * @param float $y Oberkante der Zeile
 	 * @return void
@@ -277,7 +277,7 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 		$dim = $this->image->getImageDimensionsByKey($key, (int) self::SAEGE_W, 0, true);
 		$w = (float) $dim['width'];
 		$h = (float) $dim['height'];
-		$x = self::TABLE_POSITION_X + self::COL_WIDTHS[0] + self::COL_WIDTHS[1] - $w - 1.0;
+		$x = self::TABLE_POSITION_X - $w - 1.5; // links neben der Tabelle, auf Höhe der Zeile
 		$page = $this->page->getPage();
 		$out = $this->image->getSetImage($this->saegeImageId, $x, $y + (self::ROW_HEIGHT - $h) / 2, $w, $h, $page['height']);
 		$this->page->addContent($out);
