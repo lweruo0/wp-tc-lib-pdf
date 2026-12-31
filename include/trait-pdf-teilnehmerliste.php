@@ -41,6 +41,7 @@ trait PdfTeilnehmerlisteTrait {
 		string $t8,
 		int $grey,
 		string $fontstyle = '',
+		array $groessen = [],
 	): string {
 
 		$grey = max(0, min(255, $grey));
@@ -63,7 +64,7 @@ trait PdfTeilnehmerlisteTrait {
 		$cursorX = $x;
 
 		// Draw cell backgrounds and text
-		foreach ($cells as $cell) {
+		foreach ($cells as $i => $cell) {
 			$cellW = (float) $cell['w'];
 			if ($cellW <= 0.0) {
 				continue;
@@ -81,6 +82,11 @@ trait PdfTeilnehmerlisteTrait {
 			$cellText = $cellText !== '' ? $cellText : ' ';
 
 			$out .= $this->color->getPdfColor('#000000');
+			// eigene Schriftgröße je Spalte ($groessen[Spaltenindex], 31.12.2026)
+			$groesse = isset($groessen[$i]) ? (float) $groessen[$i] : 0.0;
+			if ($groesse > 0.0) {
+				$out .= $this->font->insert($this->pon, 'helvetica', $fontstyle, $groesse)['out'];
+			}
 			$out .= $this->getTextCell(
 				txt: $cellText,
 				posx: $innerX,
@@ -93,6 +99,9 @@ trait PdfTeilnehmerlisteTrait {
 				halign: $cell['halign'],
 				drawcell: false,
 			);
+			if ($groesse > 0.0) {
+				$out .= $this->font->insert($this->pon, 'helvetica', $fontstyle, 11)['out'];
+			}
 	
 
 			$cursorX += $cellW;
@@ -138,8 +147,9 @@ trait PdfTeilnehmerlisteTrait {
 		string $t8,
 		int $grey,
 		string $fontstyle = '',
+		array $groessen = [],
 	): float {
-		$this->page->addContent($this->generiere_Zeile8($x, $y, $h, $w1, $w2, $w3, $w4, $w5, $w6, $w7, $w8, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $grey, $fontstyle));
+		$this->page->addContent($this->generiere_Zeile8($x, $y, $h, $w1, $w2, $w3, $w4, $w5, $w6, $w7, $w8, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $grey, $fontstyle, $groessen));
 		return $y + $h;
 	}
 

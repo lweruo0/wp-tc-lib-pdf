@@ -39,11 +39,11 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 	private const COL_WIDTHS = [
 		7.0,  // Nr.
 		42.0, // Name, Vorname
-		43.0, // Beruf
-		11.0, // MNr.
+		46.5, // Beruf
+		10.5, // MNr.
 		15.0, // Beginn
 		15.0, // Ende
-		12.0, // Std.
+		9.0,  // Std.
 		35.0, // Unterschrift
 	];
 
@@ -241,7 +241,7 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 						  $text2, 
 						  $text3, 
 						  $text4, 
-						  " ", " ", " ", " ", 255);
+						  " ", " ", " ", " ", 255, '', [2 => 10]);
 	}
 
 
