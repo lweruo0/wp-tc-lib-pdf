@@ -30,7 +30,7 @@ class PdfListeArbeitsdienst extends PdfTemplate {
 	/** Maximum number of rows per page. */
 	private const ROWS_PER_PAGE = 25;
 	/** Breite des Motorsägen-Symbols links neben der Tabelle (mm). */
-	private const SAEGE_W = 7.0;
+	private const SAEGE_W = 10.0;
 
 	/** Bild-ID des Motorsägen-Symbols (einmal je Dokument). */
 	private ?int $saegeImageId = null;
